@@ -113,7 +113,7 @@ sns.set_theme(style='whitegrid', context='notebook')
 # 7 个条件下 seed 级 delta 分布 + 12 个样本均值
 fig, axes = plt.subplots(len(METRICS), 1, figsize=(12, 4.2 * len(METRICS)), sharex=True)
 for i, (ax, m) in enumerate(zip(axes, METRICS)):
-    sns.boxplot(data=delta_by_seed, x='condition', y='delta_' + m,
+    sns.boxplot(data=delta_by_sample, x='condition', y='delta_' + m + '_mean',
                 order=COND_ORDER, color='0.9', width=0.6,
                 showfliers=False, ax=ax)
     sns.stripplot(data=delta_by_sample, x='condition', y='delta_' + m + '_mean',
@@ -131,7 +131,34 @@ for i, (ax, m) in enumerate(zip(axes, METRICS)):
 axes[-1].set_xticklabels(COND_ORDER, rotation=30, ha='right')
 fig.legend(handles, labels, title='donor', loc='upper right', bbox_to_anchor=(1.0, 0.98))
 fig.tight_layout()
-fig.savefig(os.path.join(OUT_DIR, 'fig1_delta_distribution_by_condition.png'),
+fig.savefig(os.path.join(OUT_DIR, 'fig1_delta_distribution_by_condition_slide1.png'),
+            dpi=150, bbox_inches='tight')
+plt.close(fig)
+# %%
+# %%
+#! 每个样本内 10 个 seed 的 delta 标准差：越小表示该样本的增益对随机 seed 越不敏感
+fig, axes = plt.subplots(len(METRICS), 1, figsize=(12, 4.2 * len(METRICS)), sharex=True)
+for i, (ax, m) in enumerate(zip(axes, METRICS)):
+    sns.boxplot(data=delta_by_sample, x='condition', y='delta_' + m + '_std',
+                order=COND_ORDER, color='0.9', width=0.6,
+                showfliers=False, ax=ax)
+    sns.stripplot(data=delta_by_sample, x='condition', y='delta_' + m + '_std',
+                  order=COND_ORDER, hue='donor', hue_order=DONOR_ORDER,
+                  palette=DONOR_COLORS, dodge=False, jitter=0.08,
+                  size=4.5, alpha=0.9, edgecolor='white', linewidth=0.3, ax=ax)
+    if i == 0:
+        handles, labels = ax.get_legend_handles_labels()
+    if ax.get_legend() is not None:
+        ax.get_legend().remove()
+    ax.axhline(0, color='black', lw=1, ls='--')
+    ax.set_ylim(bottom=0)
+    ax.set_title('%s: within-sample seed SD of delta vs None' % m)
+    ax.set_xlabel('')
+    ax.set_ylabel('SD across 10 seeds')
+axes[-1].set_xticklabels(COND_ORDER, rotation=30, ha='right')
+fig.legend(handles, labels, title='donor', loc='upper right', bbox_to_anchor=(1.0, 0.98))
+fig.tight_layout()
+fig.savefig(os.path.join(OUT_DIR, 'fig1b_delta_seed_sd_by_condition.png'),
             dpi=150, bbox_inches='tight')
 plt.close(fig)
 # %%
